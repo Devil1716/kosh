@@ -20,7 +20,9 @@ class WalletStore extends ChangeNotifier {
   final Uuid _uuid;
   final List<MoneyEntry> _entries = [];
 
-  ThemeMode themeMode = ThemeMode.system;
+  bool ready = false;
+
+  ThemeMode themeMode = ThemeMode.light;
   String currencySymbol = '₹';
   double monthlyBudget = 25000;
   DateTime focusedMonth = DateTime(DateTime.now().year, DateTime.now().month);
@@ -74,24 +76,34 @@ class WalletStore extends ChangeNotifier {
   }
 
   Future<void> hydrate() async {
-    final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(_entriesKey);
-    _entries
-      ..clear()
-      ..addAll(_decode(raw));
-    themeMode = ThemeMode.values.byName(prefs.getString(_themeKey) ?? 'system');
-    currencySymbol = prefs.getString(_symbolKey) ?? '₹';
-    monthlyBudget = prefs.getDouble(_budgetKey) ?? 25000;
-    if (_entries.isEmpty && prefs.getBool(_seededKey) != true) {
-      _entries.addAll(
-        DemoLedger.month(now: DateTime.now(), nextId: _uuid.v4),
-      );
-      await prefs.setBool(_seededKey, true);
-      await prefs.setString(
-        _entriesKey,
-        jsonEncode(_entries.map((e) => e.toJson()).toList()),
-      );
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_entriesKey);
+      _entries
+        ..clear()
+        ..addAll(_decode(raw));
+      themeMode =
+          ThemeMode.values.byName(prefs.getString(_themeKey) ?? 'light');
+      currencySymbol = prefs.getString(_symbolKey) ?? '₹';
+      monthlyBudget = prefs.getDouble(_budgetKey) ?? 25000;
+      if (_entries.isEmpty && prefs.getBool(_seededKey) != true) {
+        _entries.addAll(
+          DemoLedger.month(now: DateTime.now(), nextId: _uuid.v4),
+        );
+        await prefs.setBool(_seededKey, true);
+        await prefs.setString(
+          _entriesKey,
+          jsonEncode(_entries.map((e) => e.toJson()).toList()),
+        );
+      }
+    } catch (_) {
+      if (_entries.isEmpty) {
+        _entries.addAll(
+          DemoLedger.month(now: DateTime.now(), nextId: _uuid.v4),
+        );
+      }
     }
+    ready = true;
     notifyListeners();
   }
 

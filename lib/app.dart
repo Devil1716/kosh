@@ -25,7 +25,30 @@ class KoshApp extends StatelessWidget {
             theme: KoshTheme.light(),
             darkTheme: KoshTheme.dark(),
             themeMode: store.themeMode,
-            home: const KoshShell(),
+            home: store.ready
+                ? const KoshShell()
+                : const Scaffold(
+                    backgroundColor: Color(0xFFF4EFE6),
+                    body: Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            'Kosh',
+                            style: TextStyle(
+                              fontSize: 28,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF10231C),
+                            ),
+                          ),
+                          SizedBox(height: 16),
+                          CircularProgressIndicator(color: Color(0xFF1F6F54)),
+                          SizedBox(height: 12),
+                          Text('Loading ledger…'),
+                        ],
+                      ),
+                    ),
+                  ),
           );
         },
       ),
