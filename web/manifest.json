@@ -1,0 +1,10 @@
+{
+  "name": "Kosh",
+  "short_name": "Kosh",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#F4EFE6",
+  "theme_color": "#1F6F54",
+  "description": "Offline pocket ledger",
+  "orientation": "portrait-primary"
+}
