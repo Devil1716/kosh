@@ -16,7 +16,7 @@ void main() {
     await tester.pumpWidget(KoshApp(store: store));
     await tester.pumpAndSettle();
 
-    expect(find.text('Kosh'), findsOneWidget);
+    expect(find.text('Kosh'), findsWidgets);
     expect(find.text('Office lunch'), findsOneWidget);
     expect(find.text('Add'), findsOneWidget);
     expect(find.text('Insights'), findsOneWidget);

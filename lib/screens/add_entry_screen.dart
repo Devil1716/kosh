@@ -5,6 +5,7 @@ import '../models/money_entry.dart';
 import '../models/spend_category.dart';
 import '../state/wallet_store.dart';
 import '../widgets/category_picker.dart';
+import '../widgets/kosh_chrome.dart';
 
 class AddEntryScreen extends StatefulWidget {
   const AddEntryScreen({super.key, this.existing});
@@ -77,98 +78,138 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
   Widget build(BuildContext context) {
     final editing = widget.existing != null;
     return Scaffold(
-      appBar: AppBar(title: Text(editing ? 'Edit entry' : 'New entry')),
+      appBar: AppBar(
+        title: Text(editing ? 'Edit entry' : 'New entry'),
+        actions: [
+          IconButton(
+            tooltip: 'Save',
+            onPressed: _save,
+            icon: const Icon(Icons.check),
+          ),
+        ],
+      ),
       body: Form(
         key: _form,
         child: ListView(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.all(16),
           children: [
-            SegmentedButton<EntryKind>(
-              segments: const [
-                ButtonSegment(value: EntryKind.spend, label: Text('Spend'), icon: Icon(Icons.south_west)),
-                ButtonSegment(value: EntryKind.income, label: Text('Income'), icon: Icon(Icons.north_east)),
-              ],
-              selected: {_kind},
-              onSelectionChanged: (value) {
-                setState(() {
-                  _kind = value.first;
-                  _category = _kind == EntryKind.income
-                      ? SpendCategory.salary
-                      : SpendCategory.food;
-                });
-              },
+            KoshSurface(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Type', style: Theme.of(context).textTheme.titleMedium),
+                  const SizedBox(height: 10),
+                  SegmentedButton<EntryKind>(
+                    segments: const [
+                      ButtonSegment(
+                        value: EntryKind.spend,
+                        label: Text('Spend'),
+                        icon: Icon(Icons.south_west),
+                      ),
+                      ButtonSegment(
+                        value: EntryKind.income,
+                        label: Text('Income'),
+                        icon: Icon(Icons.north_east),
+                      ),
+                    ],
+                    selected: {_kind},
+                    onSelectionChanged: (value) {
+                      setState(() {
+                        _kind = value.first;
+                        _category = _kind == EntryKind.income
+                            ? SpendCategory.salary
+                            : SpendCategory.food;
+                      });
+                    },
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            KoshSurface(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Amount', style: Theme.of(context).textTheme.titleMedium),
+                  const SizedBox(height: 10),
+                  TextFormField(
+                    controller: _amount,
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    inputFormatters: [
+                      FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+                    ],
+                    decoration: InputDecoration(
+                      prefixText: '${WalletScope.of(context).currencySymbol} ',
+                      labelText: 'How much',
+                    ),
+                    validator: (value) {
+                      final parsed = double.tryParse(value?.trim() ?? '');
+                      if (parsed == null || parsed <= 0) {
+                        return 'Enter an amount greater than zero';
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                  AmountChips(onPick: (value) => setState(() => _amount.text = '$value')),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            KoshSurface(
+              child: Column(
+                children: [
+                  TextFormField(
+                    controller: _note,
+                    textCapitalization: TextCapitalization.sentences,
+                    decoration: const InputDecoration(
+                      labelText: 'Note',
+                      hintText: 'Lunch, metro card, rent…',
+                      prefixIcon: Icon(Icons.notes_outlined),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const CircleAvatar(child: Icon(Icons.calendar_month)),
+                    title: const Text('Date'),
+                    subtitle: Text('${_when.day}/${_when.month}/${_when.year}'),
+                    trailing: const Icon(Icons.edit_calendar_outlined),
+                    onTap: () async {
+                      final picked = await showDatePicker(
+                        context: context,
+                        initialDate: _when,
+                        firstDate: DateTime(2020),
+                        lastDate: DateTime.now().add(const Duration(days: 1)),
+                      );
+                      if (picked != null) {
+                        setState(() => _when = picked);
+                      }
+                    },
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            KoshSurface(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SectionHeader(title: 'Category', caption: 'Pick a bucket'),
+                  const SizedBox(height: 10),
+                  CategoryPicker(
+                    kind: _kind,
+                    selected: _category,
+                    onChanged: (value) => setState(() => _category = value),
+                  ),
+                ],
+              ),
             ),
             const SizedBox(height: 20),
-            TextFormField(
-              controller: _amount,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              inputFormatters: [
-                FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
-              ],
-              decoration: const InputDecoration(
-                labelText: 'Amount',
-                border: OutlineInputBorder(),
-              ),
-              validator: (value) {
-                final parsed = double.tryParse(value?.trim() ?? '');
-                if (parsed == null || parsed <= 0) {
-                  return 'Enter an amount greater than zero';
-                }
-                return null;
-              },
-            ),
-            const SizedBox(height: 10),
-            Wrap(
-              spacing: 8,
-              children: [50, 100, 200, 500, 1000].map((value) {
-                return ActionChip(
-                  label: Text('$value'),
-                  onPressed: () => setState(() => _amount.text = '$value'),
-                );
-              }).toList(),
-            ),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _note,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(
-                labelText: 'Note',
-                hintText: 'Lunch, metro card, rent…',
-                border: OutlineInputBorder(),
-              ),
-            ),
-            const SizedBox(height: 16),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Date'),
-              subtitle: Text(
-                '${_when.day}/${_when.month}/${_when.year}',
-              ),
-              trailing: const Icon(Icons.calendar_month),
-              onTap: () async {
-                final picked = await showDatePicker(
-                  context: context,
-                  initialDate: _when,
-                  firstDate: DateTime(2020),
-                  lastDate: DateTime.now().add(const Duration(days: 1)),
-                );
-                if (picked != null) {
-                  setState(() => _when = picked);
-                }
-              },
-            ),
-            const SizedBox(height: 8),
-            Text('Category', style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: 8),
-            CategoryPicker(
-              kind: _kind,
-              selected: _category,
-              onChanged: (value) => setState(() => _category = value),
-            ),
-            const SizedBox(height: 28),
-            FilledButton(
+            FilledButton.icon(
               onPressed: _save,
-              child: Text(editing ? 'Save changes' : 'Add to ledger'),
+              icon: const Icon(Icons.save_outlined),
+              label: Text(editing ? 'Save changes' : 'Add to ledger'),
             ),
           ],
         ),

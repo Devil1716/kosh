@@ -75,6 +75,35 @@ class WalletStore extends ChangeNotifier {
     return map;
   }
 
+  Set<int> get activeDays =>
+      monthEntries.map((entry) => entry.happenedAt.day).toSet();
+
+  List<double> get dailySpendSeries {
+    final last = DateTime(focusedMonth.year, focusedMonth.month + 1, 0).day;
+    final days = List<double>.filled(last, 0);
+    for (final entry in monthEntries.where((e) => !e.isIncome)) {
+      days[entry.happenedAt.day - 1] += entry.amount;
+    }
+    return days;
+  }
+
+  double get avgSpend {
+    final spends = monthEntries.where((e) => !e.isIncome).length;
+    if (spends == 0) {
+      return 0;
+    }
+    return monthSpend / spends;
+  }
+
+  String get topCategoryLabel {
+    if (spendByCategory.isEmpty) {
+      return '—';
+    }
+    final ranked = spendByCategory.entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+    return ranked.first.key.label;
+  }
+
   Future<void> hydrate() async {
     try {
       final prefs = await SharedPreferences.getInstance();

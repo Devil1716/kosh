@@ -6,6 +6,7 @@ import 'screens/insights_screen.dart';
 import 'screens/settings_screen.dart';
 import 'state/wallet_store.dart';
 import 'theme/kosh_theme.dart';
+import 'widgets/kosh_chrome.dart';
 
 class KoshApp extends StatelessWidget {
   const KoshApp({super.key, required this.store});
@@ -25,32 +26,38 @@ class KoshApp extends StatelessWidget {
             theme: KoshTheme.light(),
             darkTheme: KoshTheme.dark(),
             themeMode: store.themeMode,
-            home: store.ready
-                ? const KoshShell()
-                : const Scaffold(
-                    backgroundColor: Color(0xFFF4EFE6),
-                    body: Center(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            'Kosh',
-                            style: TextStyle(
-                              fontSize: 28,
-                              fontWeight: FontWeight.w700,
-                              color: Color(0xFF10231C),
-                            ),
-                          ),
-                          SizedBox(height: 16),
-                          CircularProgressIndicator(color: Color(0xFF1F6F54)),
-                          SizedBox(height: 12),
-                          Text('Loading ledger…'),
-                        ],
-                      ),
-                    ),
-                  ),
+            home: store.ready ? const KoshShell() : const _BootScreen(),
           );
         },
+      ),
+    );
+  }
+}
+
+class _BootScreen extends StatelessWidget {
+  const _BootScreen();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Scaffold(
+      backgroundColor: Color(0xFFF3EBDD),
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            KoshBrandMark(),
+            SizedBox(height: 24),
+            SizedBox(
+              width: 220,
+              child: LinearProgressIndicator(minHeight: 8),
+            ),
+            SizedBox(height: 12),
+            Chip(
+              avatar: Icon(Icons.hourglass_bottom, size: 16),
+              label: Text('Loading ledger…'),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -68,7 +75,9 @@ class _KoshShellState extends State<KoshShell> {
 
   @override
   Widget build(BuildContext context) {
+    final store = WalletScope.of(context);
     return Scaffold(
+      extendBody: true,
       body: IndexedStack(
         index: _index,
         children: const [
@@ -91,18 +100,22 @@ class _KoshShellState extends State<KoshShell> {
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
         onDestinationSelected: (value) => setState(() => _index = value),
-        destinations: const [
+        destinations: [
           NavigationDestination(
-            icon: Icon(Icons.account_balance_wallet_outlined),
-            selectedIcon: Icon(Icons.account_balance_wallet),
+            icon: Badge(
+              isLabelVisible: store.monthEntries.isNotEmpty,
+              label: Text('${store.monthEntries.length}'),
+              child: const Icon(Icons.account_balance_wallet_outlined),
+            ),
+            selectedIcon: const Icon(Icons.account_balance_wallet),
             label: 'Ledger',
           ),
-          NavigationDestination(
+          const NavigationDestination(
             icon: Icon(Icons.pie_chart_outline),
             selectedIcon: Icon(Icons.pie_chart),
             label: 'Insights',
           ),
-          NavigationDestination(
+          const NavigationDestination(
             icon: Icon(Icons.tune_outlined),
             selectedIcon: Icon(Icons.tune),
             label: 'Settings',
