@@ -36,7 +36,6 @@ ios/ServiceDefinitions.json
 **/*.moved-aside
 **/*.pbxuser
 **/*.perspectivev3
-**/*sync/
 **/.sconsign.dblite
 **/.tags*
 **/.vagrant/
