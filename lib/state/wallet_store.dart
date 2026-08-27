@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
+import '../data/demo_ledger.dart';
 import '../models/money_entry.dart';
 import '../models/spend_category.dart';
 
@@ -11,12 +12,17 @@ class WalletStore extends ChangeNotifier {
   static const _entriesKey = 'kosh.entries.v1';
   static const _themeKey = 'kosh.theme.v1';
   static const _symbolKey = 'kosh.symbol.v1';
+  static const _budgetKey = 'kosh.budget.v1';
+  static const _seededKey = 'kosh.seeded.v1';
 
-  final _uuid = const Uuid();
+  WalletStore({Uuid? uuid}) : _uuid = uuid ?? const Uuid();
+
+  final Uuid _uuid;
   final List<MoneyEntry> _entries = [];
 
   ThemeMode themeMode = ThemeMode.system;
   String currencySymbol = '₹';
+  double monthlyBudget = 25000;
   DateTime focusedMonth = DateTime(DateTime.now().year, DateTime.now().month);
 
   List<MoneyEntry> get entries => List.unmodifiable(_entries);
@@ -27,6 +33,17 @@ class WalletStore extends ChangeNotifier {
           entry.happenedAt.month == focusedMonth.month;
     }).toList()
       ..sort((a, b) => b.happenedAt.compareTo(a.happenedAt));
+  }
+
+  List<MoneyEntry> searchMonth(String query) {
+    final needle = query.trim().toLowerCase();
+    if (needle.isEmpty) {
+      return monthEntries;
+    }
+    return monthEntries.where((entry) {
+      return entry.note.toLowerCase().contains(needle) ||
+          entry.category.label.toLowerCase().contains(needle);
+    }).toList();
   }
 
   double get monthIncome => monthEntries
@@ -42,6 +59,11 @@ class WalletStore extends ChangeNotifier {
   double get allTimeNet => _entries.fold(0, (sum, e) {
         return e.isIncome ? sum + e.amount : sum - e.amount;
       });
+
+  double get budgetLeft => monthlyBudget - monthSpend;
+
+  double get budgetUsed =>
+      monthlyBudget <= 0 ? 0 : (monthSpend / monthlyBudget).clamp(0, 1.5);
 
   Map<SpendCategory, double> get spendByCategory {
     final map = <SpendCategory, double>{};
@@ -59,6 +81,17 @@ class WalletStore extends ChangeNotifier {
       ..addAll(_decode(raw));
     themeMode = ThemeMode.values.byName(prefs.getString(_themeKey) ?? 'system');
     currencySymbol = prefs.getString(_symbolKey) ?? '₹';
+    monthlyBudget = prefs.getDouble(_budgetKey) ?? 25000;
+    if (_entries.isEmpty && prefs.getBool(_seededKey) != true) {
+      _entries.addAll(
+        DemoLedger.month(now: DateTime.now(), nextId: _uuid.v4),
+      );
+      await prefs.setBool(_seededKey, true);
+      await prefs.setString(
+        _entriesKey,
+        jsonEncode(_entries.map((e) => e.toJson()).toList()),
+      );
+    }
     notifyListeners();
   }
 
@@ -91,8 +124,32 @@ class WalletStore extends ChangeNotifier {
     await _persist();
   }
 
-  Future<void> remove(String id) async {
-    _entries.removeWhere((item) => item.id == id);
+  Future<MoneyEntry?> remove(String id) async {
+    final index = _entries.indexWhere((item) => item.id == id);
+    if (index == -1) {
+      return null;
+    }
+    final removed = _entries.removeAt(index);
+    await _persist();
+    return removed;
+  }
+
+  Future<void> restore(MoneyEntry entry) async {
+    if (_entries.any((item) => item.id == entry.id)) {
+      return;
+    }
+    _entries.add(entry);
+    await _persist();
+  }
+
+  Future<void> loadDemoMonth() async {
+    _entries.removeWhere(
+      (entry) =>
+          entry.happenedAt.year == focusedMonth.year &&
+          entry.happenedAt.month == focusedMonth.month,
+    );
+    final stamp = DateTime(focusedMonth.year, focusedMonth.month, 20);
+    _entries.addAll(DemoLedger.month(now: stamp, nextId: _uuid.v4));
     await _persist();
   }
 
@@ -112,6 +169,13 @@ class WalletStore extends ChangeNotifier {
     currencySymbol = symbol;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_symbolKey, symbol);
+    notifyListeners();
+  }
+
+  Future<void> setBudget(double amount) async {
+    monthlyBudget = amount;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setDouble(_budgetKey, amount);
     notifyListeners();
   }
 

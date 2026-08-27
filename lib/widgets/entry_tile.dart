@@ -34,6 +34,9 @@ class EntryTile extends StatelessWidget {
       child: ListTile(
         onTap: onTap,
         contentPadding: EdgeInsets.zero,
+        leading: CircleAvatar(
+          child: Icon(entry.category.icon, size: 20),
+        ),
         title: Text(entry.note.isEmpty ? entry.category.label : entry.note),
         subtitle: Text(
           '${entry.category.label} · ${DateFormat.MMMd().format(entry.happenedAt)}',

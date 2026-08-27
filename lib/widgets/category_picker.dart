@@ -26,6 +26,7 @@ class CategoryPicker extends StatelessWidget {
       children: [
         for (final item in options)
           ChoiceChip(
+            avatar: Icon(item.icon, size: 16),
             label: Text(item.label),
             selected: selected == item,
             onSelected: (_) => onChanged(item),

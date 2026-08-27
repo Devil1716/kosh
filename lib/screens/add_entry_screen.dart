@@ -117,6 +117,16 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
                 return null;
               },
             ),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 8,
+              children: [50, 100, 200, 500, 1000].map((value) {
+                return ActionChip(
+                  label: Text('$value'),
+                  onPressed: () => setState(() => _amount.text = '$value'),
+                );
+              }).toList(),
+            ),
             const SizedBox(height: 16),
             TextFormField(
               controller: _note,

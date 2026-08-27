@@ -5,54 +5,51 @@ import '../state/wallet_store.dart';
 import '../widgets/balance_hero.dart';
 import '../widgets/entry_tile.dart';
 import 'add_entry_screen.dart';
-import 'insights_screen.dart';
-import 'settings_screen.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  final _search = TextEditingController();
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  Future<void> _delete(BuildContext context, String id) async {
+    final store = WalletScope.of(context);
+    final removed = await store.remove(id);
+    if (!mounted || removed == null) {
+      return;
+    }
+    ScaffoldMessenger.of(context).clearSnackBars();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Removed ${removed.note.isEmpty ? removed.category.label : removed.note}'),
+        action: SnackBarAction(
+          label: 'Undo',
+          onPressed: () => store.restore(removed),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final store = WalletScope.of(context);
-    final monthLabel = DateFormat('MMMM y').format(store.focusedMonth);
-
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Kosh'),
-        actions: [
-          IconButton(
-            tooltip: 'Insights',
-            onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const InsightsScreen()),
-              );
-            },
-            icon: const Icon(Icons.pie_chart_outline),
-          ),
-          IconButton(
-            tooltip: 'Settings',
-            onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const SettingsScreen()),
-              );
-            },
-            icon: const Icon(Icons.tune),
-          ),
-        ],
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () async {
-          await Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const AddEntryScreen()),
-          );
-        },
-        icon: const Icon(Icons.add),
-        label: const Text('Add'),
-      ),
+      appBar: AppBar(title: const Text('Kosh')),
       body: ListenableBuilder(
         listenable: store,
         builder: (context, _) {
-          final items = store.monthEntries;
+          final monthLabel = DateFormat('MMMM y').format(store.focusedMonth);
+          final items = store.searchMonth(_search.text);
           return ListView(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 100),
             children: [
@@ -82,14 +79,42 @@ class HomeScreen extends StatelessWidget {
                 income: store.monthIncome,
                 spend: store.monthSpend,
                 allTime: store.allTimeNet,
+                budget: store.monthlyBudget,
+                budgetUsed: store.budgetUsed,
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 16),
+              TextField(
+                controller: _search,
+                onChanged: (_) => setState(() {}),
+                decoration: const InputDecoration(
+                  prefixIcon: Icon(Icons.search),
+                  hintText: 'Search notes or categories',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 20),
               Text('This month', style: Theme.of(context).textTheme.titleLarge),
               const SizedBox(height: 12),
               if (items.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 32),
-                  child: Text('No entries yet. Add your first one.'),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 32),
+                  child: Column(
+                    children: [
+                      Text(
+                        _search.text.trim().isEmpty
+                            ? 'No entries yet. Tap Add to record one.'
+                            : 'Nothing matches that search.',
+                        textAlign: TextAlign.center,
+                      ),
+                      if (_search.text.trim().isEmpty) ...[
+                        const SizedBox(height: 12),
+                        FilledButton.tonal(
+                          onPressed: store.loadDemoMonth,
+                          child: const Text('Load demo month'),
+                        ),
+                      ],
+                    ],
+                  ),
                 )
               else
                 ...items.map(
@@ -103,7 +128,7 @@ class HomeScreen extends StatelessWidget {
                         ),
                       );
                     },
-                    onDelete: () => store.remove(entry.id),
+                    onDelete: () => _delete(context, entry.id),
                   ),
                 ),
             ],

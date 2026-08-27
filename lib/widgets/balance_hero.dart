@@ -9,6 +9,8 @@ class BalanceHero extends StatelessWidget {
     required this.income,
     required this.spend,
     required this.allTime,
+    required this.budget,
+    required this.budgetUsed,
   });
 
   final String symbol;
@@ -16,6 +18,8 @@ class BalanceHero extends StatelessWidget {
   final double income;
   final double spend;
   final double allTime;
+  final double budget;
+  final double budgetUsed;
 
   String _money(double value) {
     final format = NumberFormat.decimalPattern();
@@ -50,6 +54,21 @@ class BalanceHero extends StatelessWidget {
               Expanded(child: _stat('Out', _money(spend))),
               Expanded(child: _stat('All time', _money(allTime))),
             ],
+          ),
+          const SizedBox(height: 16),
+          Text(
+            'Budget ${_money(budget)}',
+            style: Theme.of(context).textTheme.labelLarge,
+          ),
+          const SizedBox(height: 8),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(99),
+            child: LinearProgressIndicator(
+              value: budgetUsed.clamp(0, 1),
+              minHeight: 8,
+              color: budgetUsed > 1 ? scheme.error : scheme.primary,
+              backgroundColor: scheme.surface.withValues(alpha: 0.5),
+            ),
           ),
         ],
       ),
