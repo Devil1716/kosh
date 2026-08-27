@@ -5,11 +5,7 @@ import 'package:flutter/material.dart';
 import '../models/spend_category.dart';
 
 class MonthChart extends StatelessWidget {
-  const MonthChart({
-    super.key,
-    required this.slices,
-    required this.holeColor,
-  });
+  const MonthChart({super.key, required this.slices, required this.holeColor});
 
   final Map<SpendCategory, double> slices;
   final Color holeColor;

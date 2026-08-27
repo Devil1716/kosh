@@ -1,7 +1,7 @@
 name: kosh
-description: Offline pocket ledger for daily income and spending.
+description: Offline-first financial intelligence — ledger, budgets, recurring, goals, and explainable insights.
 publish_to: "none"
-version: 1.0.0+1
+version: 2.0.0+20
 
 environment:
   sdk: ">=3.8.0 <4.0.0"
@@ -9,9 +9,14 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_riverpod: ^2.6.1
+  firebase_core: ^3.15.2
+  firebase_auth: ^5.7.0
+  cloud_firestore: ^5.6.12
   intl: ^0.20.2
   shared_preferences: ^2.5.3
   uuid: ^4.5.1
+  google_sign_in: ^7.2.0
 
 dev_dependencies:
   flutter_test:

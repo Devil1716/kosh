@@ -9,9 +9,11 @@ class DemoLedger {
     required String Function() nextId,
   }) {
     DateTime day(int offset, [int hour = 12]) {
-      return DateTime(now.year, now.month, now.day).subtract(Duration(days: offset)).add(
-            Duration(hours: hour),
-          );
+      return DateTime(
+        now.year,
+        now.month,
+        now.day,
+      ).subtract(Duration(days: offset)).add(Duration(hours: hour));
     }
 
     return [

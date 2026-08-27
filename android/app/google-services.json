@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "125420876410",
+    "project_id": "kosh-pocket-app",
+    "storage_bucket": "kosh-pocket-app.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:125420876410:android:9eb298a723185dc169c1c3",
+        "android_client_info": {
+          "package_name": "com.devil1716.kosh"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBB00ItG_OIMN2hCraCocrYRIgNdOgUQ3M"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

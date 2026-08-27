@@ -28,12 +28,7 @@ class KoshTheme {
       seedColor: mint,
       brightness: Brightness.dark,
     );
-    return _decorate(
-      ThemeData(
-        useMaterial3: true,
-        colorScheme: scheme,
-      ),
-    );
+    return _decorate(ThemeData(useMaterial3: true, colorScheme: scheme));
   }
 
   static ThemeData _decorate(ThemeData base) {
@@ -78,7 +73,10 @@ class KoshTheme {
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: scheme.primary,
         foregroundColor: scheme.onPrimary,
-        extendedPadding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+        extendedPadding: const EdgeInsets.symmetric(
+          horizontal: 22,
+          vertical: 14,
+        ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,

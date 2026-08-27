@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../core/theme/kosh_tokens.dart';
 import '../models/spend_category.dart';
-import 'kosh_chrome.dart';
 import 'month_chart.dart';
 
+/// Quiet budget pulse used by older call sites; Insights now inlines a richer hero.
 class InsightKpiCard extends StatelessWidget {
   const InsightKpiCard({
     super.key,
@@ -21,41 +22,39 @@ class InsightKpiCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ok = leftover >= 0;
-    return KoshSurface(
-      color: ok
-          ? Theme.of(context).colorScheme.tertiaryContainer
-          : Theme.of(context).colorScheme.errorContainer,
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(ok ? 'Budget room' : 'Over budget'),
-                Text(
-                  '$symbol${leftover.abs().round()} ${ok ? 'left' : 'over'}',
-                  style: Theme.of(context).textTheme.headlineSmall,
-                ),
-                Text('Spent $symbol${spent.round()} of $symbol${budget.round()}'),
-              ],
-            ),
+    final used = budget <= 0 ? 0.0 : (spent / budget).clamp(0.0, 1.0);
+    final text = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          ok ? 'BUDGET ROOM' : 'OVER BUDGET',
+          style: text.labelLarge?.copyWith(
+            letterSpacing: 1.1,
+            color: ok ? KoshTokens.primary : KoshTokens.danger,
           ),
-          SizedBox(
-            width: 72,
-            height: 72,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                CircularProgressIndicator(
-                  value: budget <= 0 ? 0 : (spent / budget).clamp(0, 1),
-                  strokeWidth: 8,
-                ),
-                Center(child: Icon(ok ? Icons.verified : Icons.warning_amber)),
-              ],
-            ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          '$symbol${leftover.abs().round()}',
+          style: text.headlineMedium?.copyWith(fontWeight: FontWeight.w700),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          'Spent $symbol${spent.round()} of $symbol${budget.round()}',
+          style: text.bodySmall?.copyWith(color: KoshTokens.textMuted),
+        ),
+        const SizedBox(height: 12),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(99),
+          child: LinearProgressIndicator(
+            value: used,
+            minHeight: 6,
+            backgroundColor: KoshTokens.lift,
+            color: ok ? KoshTokens.primary : KoshTokens.danger,
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
@@ -74,51 +73,59 @@ class CategorySplitCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return KoshSurface(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const SectionHeader(
-            title: 'Spend split',
-            caption: 'Donut + ranked bars',
+    final ordered = slices.entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+    final text = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'WHERE IT WENT',
+          style: text.labelLarge?.copyWith(
+            letterSpacing: 1.1,
+            color: KoshTokens.textMuted,
           ),
-          const SizedBox(height: 12),
-          SizedBox(
-            height: 210,
-            child: MonthChart(
-              slices: slices,
-              holeColor: Theme.of(context).colorScheme.surface,
-            ),
+        ),
+        const SizedBox(height: 16),
+        SizedBox(
+          height: 160,
+          child: MonthChart(
+            slices: slices,
+            holeColor: Theme.of(context).scaffoldBackgroundColor,
           ),
-          const Divider(height: 28),
-          for (final item in slices.entries)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: Column(
-                children: [
-                  Row(
-                    children: [
-                      Icon(item.key.icon, size: 18),
-                      const SizedBox(width: 8),
-                      Expanded(child: Text(item.key.label)),
-                      Text(
-                        '$symbol${item.value.round()} · ${total == 0 ? 0 : (item.value / total * 100).round()}%',
+        ),
+        const SizedBox(height: 16),
+        for (final item in ordered)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    Icon(item.key.icon, size: 16, color: KoshTokens.textMuted),
+                    const SizedBox(width: 8),
+                    Expanded(child: Text(item.key.label)),
+                    Text(
+                      '$symbol${item.value.round()}',
+                      style: text.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(99),
-                    child: LinearProgressIndicator(
-                      value: total == 0 ? 0 : item.value / total,
-                      minHeight: 8,
                     ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(99),
+                  child: LinearProgressIndicator(
+                    value: total == 0 ? 0 : item.value / total,
+                    minHeight: 4,
+                    backgroundColor: KoshTokens.lift,
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-        ],
-      ),
+          ),
+      ],
     );
   }
 }
@@ -128,19 +135,11 @@ class InsightTips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const ExpansionTile(
-      leading: Icon(Icons.lightbulb_outline),
-      title: Text('How to read this'),
-      children: [
-        ListTile(
-          dense: true,
-          title: Text('Green room means the month is still inside budget.'),
-        ),
-        ListTile(
-          dense: true,
-          title: Text('Bars show which category is eating the ledger.'),
-        ),
-      ],
+    return Text(
+      'Green room means the month is still inside budget. Bars show which category is eating the ledger.',
+      style: Theme.of(
+        context,
+      ).textTheme.bodySmall?.copyWith(color: KoshTokens.textMuted),
     );
   }
 }

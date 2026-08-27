@@ -4,7 +4,7 @@
   <base href="$FLUTTER_BASE_HREF">
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="Kosh — offline pocket ledger">
+  <meta name="description" content="Kosh — personal finance and social payments">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -15,24 +15,33 @@
     html, body {
       margin: 0;
       height: 100%;
-      background: #F4EFE6;
-      color: #10231C;
-      font-family: Segoe UI, sans-serif;
+      background: #090A0A;
+      color: #F5F5F0;
+      font-family: "Segoe UI", system-ui, sans-serif;
     }
     #loading {
       position: fixed;
       inset: 0;
       display: grid;
       place-content: center;
-      gap: 8px;
+      gap: 10px;
       text-align: center;
+    }
+    #loading strong {
+      color: #D7FF3F;
+      letter-spacing: 0.35em;
+      font-size: 1.4rem;
+    }
+    #loading span {
+      color: #92968F;
+      font-size: 0.9rem;
     }
   </style>
 </head>
 <body>
   <div id="loading">
-    <strong>Kosh</strong>
-    <span>Loading ledger…</span>
+    <strong>KOSH</strong>
+    <span>Loading…</span>
   </div>
   <script src="flutter_bootstrap.js" async></script>
   <script>

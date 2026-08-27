@@ -22,7 +22,10 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
   late DateTime _when;
   final _amount = TextEditingController();
   final _note = TextEditingController();
+  final _merchant = TextEditingController();
   final _form = GlobalKey<FormState>();
+  late bool _recurring;
+  late PaymentMethod _method;
 
   @override
   void initState() {
@@ -34,13 +37,17 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
     if (existing != null) {
       _amount.text = existing.amount.toStringAsFixed(0);
       _note.text = existing.note;
+      _merchant.text = existing.merchant;
     }
+    _recurring = existing?.recurring ?? false;
+    _method = existing?.paymentMethod ?? PaymentMethod.upi;
   }
 
   @override
   void dispose() {
     _amount.dispose();
     _note.dispose();
+    _merchant.dispose();
     super.dispose();
   }
 
@@ -57,6 +64,9 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
         category: _category,
         note: _note.text,
         happenedAt: _when,
+        merchant: _merchant.text,
+        recurring: _recurring,
+        paymentMethod: _method,
       );
     } else {
       await store.replace(
@@ -66,6 +76,9 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
           category: _category,
           note: _note.text,
           happenedAt: _when,
+          merchant: _merchant.text,
+          recurring: _recurring,
+          paymentMethod: _method,
         ),
       );
     }
@@ -130,11 +143,16 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Amount', style: Theme.of(context).textTheme.titleMedium),
+                  Text(
+                    'Amount',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
                   const SizedBox(height: 10),
                   TextFormField(
                     controller: _amount,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
                     inputFormatters: [
                       FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
                     ],
@@ -151,7 +169,9 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
                     },
                   ),
                   const SizedBox(height: 12),
-                  AmountChips(onPick: (value) => setState(() => _amount.text = '$value')),
+                  AmountChips(
+                    onPick: (value) => setState(() => _amount.text = '$value'),
+                  ),
                 ],
               ),
             ),
@@ -169,9 +189,36 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
                     ),
                   ),
                   const SizedBox(height: 8),
+                  TextFormField(
+                    controller: _merchant,
+                    textCapitalization: TextCapitalization.words,
+                    decoration: const InputDecoration(
+                      labelText: 'Merchant',
+                      prefixIcon: Icon(Icons.storefront_outlined),
+                    ),
+                  ),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Recurring'),
+                    value: _recurring,
+                    onChanged: (value) => setState(() => _recurring = value),
+                  ),
+                  Wrap(
+                    spacing: 8,
+                    children: PaymentMethod.values.map((method) {
+                      return ChoiceChip(
+                        label: Text(method.name),
+                        selected: _method == method,
+                        onSelected: (_) => setState(() => _method = method),
+                      );
+                    }).toList(),
+                  ),
+                  const SizedBox(height: 8),
                   ListTile(
                     contentPadding: EdgeInsets.zero,
-                    leading: const CircleAvatar(child: Icon(Icons.calendar_month)),
+                    leading: const CircleAvatar(
+                      child: Icon(Icons.calendar_month),
+                    ),
                     title: const Text('Date'),
                     subtitle: Text('${_when.day}/${_when.month}/${_when.year}'),
                     trailing: const Icon(Icons.edit_calendar_outlined),
@@ -195,7 +242,10 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const SectionHeader(title: 'Category', caption: 'Pick a bucket'),
+                  const SectionHeader(
+                    title: 'Category',
+                    caption: 'Pick a bucket',
+                  ),
                   const SizedBox(height: 10),
                   CategoryPicker(
                     kind: _kind,

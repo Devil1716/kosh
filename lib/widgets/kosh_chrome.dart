@@ -20,19 +20,16 @@ class KoshSurface extends StatelessWidget {
     final card = DecoratedBox(
       decoration: BoxDecoration(
         color: color ?? scheme.surface,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: scheme.outlineVariant.withValues(alpha: 0.55)),
+        borderRadius: BorderRadius.circular(22),
       ),
       child: Padding(padding: padding, child: child),
     );
-    if (onTap == null) {
-      return card;
-    }
+    if (onTap == null) return card;
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(22),
         child: card,
       ),
     );
@@ -84,15 +81,21 @@ class KoshBrandMark extends StatelessWidget {
       children: [
         DecoratedBox(
           decoration: BoxDecoration(
-            color: scheme.primaryContainer,
-            borderRadius: BorderRadius.circular(14),
+            color: scheme.primary,
+            borderRadius: BorderRadius.circular(10),
           ),
           child: Padding(
-            padding: EdgeInsets.all(compact ? 6 : 8),
-            child: Icon(
-              Icons.account_balance_outlined,
-              color: scheme.primary,
-              size: compact ? 18 : 22,
+            padding: EdgeInsets.symmetric(
+              horizontal: compact ? 8 : 10,
+              vertical: compact ? 4 : 6,
+            ),
+            child: Text(
+              'K',
+              style: TextStyle(
+                color: scheme.onPrimary,
+                fontWeight: FontWeight.w800,
+                fontSize: compact ? 14 : 16,
+              ),
             ),
           ),
         ),
@@ -100,9 +103,19 @@ class KoshBrandMark extends StatelessWidget {
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Kosh', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 20)),
+            const Text(
+              'Kosh',
+              style: TextStyle(
+                fontWeight: FontWeight.w700,
+                fontSize: 20,
+                letterSpacing: -0.4,
+              ),
+            ),
             if (!compact)
-              Text('Pocket ledger', style: Theme.of(context).textTheme.labelSmall),
+              Text(
+                'Your money, clearly',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
           ],
         ),
       ],
@@ -126,10 +139,9 @@ class MoneyText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final sign = signed ? (value < 0 ? '-' : (value > 0 ? '+' : '')) : (value < 0 ? '-' : '');
-    return Text(
-      '$sign$symbol${value.abs().round()}',
-      style: style,
-    );
+    final sign = signed
+        ? (value < 0 ? '-' : (value > 0 ? '+' : ''))
+        : (value < 0 ? '-' : '');
+    return Text('$sign$symbol${value.abs().round()}', style: style);
   }
 }

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../core/theme/kosh_tokens.dart';
 import 'kosh_chrome.dart';
 
 class BalanceHero extends StatelessWidget {
@@ -29,112 +30,101 @@ class BalanceHero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return KoshSurface(
-      color: scheme.primaryContainer,
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Text('This month', style: Theme.of(context).textTheme.labelLarge),
-              const Spacer(),
-              Chip(
-                visualDensity: VisualDensity.compact,
-                avatar: Icon(
-                  net >= 0 ? Icons.trending_up : Icons.trending_down,
-                  size: 16,
-                ),
-                label: Text(net >= 0 ? 'In surplus' : 'In deficit'),
-              ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          MoneyText(
-            symbol: symbol,
-            value: net,
-            style: Theme.of(context).textTheme.displaySmall?.copyWith(
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -1,
-                ),
-          ),
-          const SizedBox(height: 14),
-          SizedBox(
-            height: 46,
-            child: CustomPaint(
-              painter: SparklinePainter(
-                values: dailySpend,
-                color: scheme.primary,
-              ),
-              child: const SizedBox.expand(),
-            ),
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(child: _pill(context, 'In', income, Icons.south_west, scheme.tertiaryContainer)),
-              const SizedBox(width: 8),
-              Expanded(child: _pill(context, 'Out', spend, Icons.north_east, scheme.errorContainer)),
-              const SizedBox(width: 8),
-              Expanded(child: _pill(context, 'All', allTime, Icons.all_inclusive, scheme.secondaryContainer)),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Text('Budget', style: Theme.of(context).textTheme.labelLarge),
-              const Spacer(),
-              MoneyText(symbol: symbol, value: budget),
-            ],
-          ),
-          const SizedBox(height: 8),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(99),
-            child: LinearProgressIndicator(
-              value: budgetUsed.clamp(0, 1),
-              minHeight: 10,
-              color: budgetUsed > 1 ? scheme.error : scheme.primary,
-              backgroundColor: scheme.surface.withValues(alpha: 0.45),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _pill(
-    BuildContext context,
-    String label,
-    double value,
-    IconData icon,
-    Color color,
-  ) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(16),
+        color: scheme.surface,
+        borderRadius: BorderRadius.circular(28),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(10),
+        padding: const EdgeInsets.fromLTRB(22, 20, 22, 18),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                Icon(icon, size: 14),
-                const SizedBox(width: 4),
-                Text(label, style: Theme.of(context).textTheme.labelSmall),
+                Text(
+                  'THIS MONTH',
+                  style: Theme.of(context).textTheme.labelLarge,
+                ),
+                const Spacer(),
+                Text(
+                  net >= 0 ? 'Surplus' : 'Deficit',
+                  style: TextStyle(
+                    color: net >= 0 ? KoshTokens.success : KoshTokens.danger,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 12,
+                  ),
+                ),
               ],
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: 8),
             MoneyText(
               symbol: symbol,
-              value: value,
-              style: const TextStyle(fontWeight: FontWeight.w800),
+              value: net,
+              style: Theme.of(context).textTheme.displaySmall,
+            ),
+            const SizedBox(height: 16),
+            SizedBox(
+              height: 36,
+              child: CustomPaint(
+                painter: SparklinePainter(
+                  values: dailySpend,
+                  color: scheme.primary,
+                ),
+                child: const SizedBox.expand(),
+              ),
+            ),
+            const SizedBox(height: 18),
+            Row(
+              children: [
+                Expanded(
+                  child: _metric(context, 'In', income, KoshTokens.success),
+                ),
+                Expanded(
+                  child: _metric(context, 'Out', spend, KoshTokens.danger),
+                ),
+                Expanded(
+                  child: _metric(context, 'Budget', budget, scheme.onSurface),
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(99),
+              child: LinearProgressIndicator(
+                value: budgetUsed.clamp(0, 1),
+                minHeight: 4,
+                color: budgetUsed > 1 ? scheme.error : scheme.primary,
+                backgroundColor: scheme.outlineVariant,
+              ),
             ),
           ],
         ),
       ),
+    );
+  }
+
+  Widget _metric(
+    BuildContext context,
+    String label,
+    double value,
+    Color color,
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: Theme.of(context).textTheme.bodySmall),
+        const SizedBox(height: 2),
+        MoneyText(
+          symbol: symbol,
+          value: value,
+          style: TextStyle(
+            fontWeight: FontWeight.w700,
+            color: color,
+            fontSize: 15,
+          ),
+        ),
+      ],
     );
   }
 }
@@ -147,9 +137,7 @@ class SparklinePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (values.isEmpty) {
-      return;
-    }
+    if (values.isEmpty) return;
     final max = values.reduce(math.max).clamp(1, double.infinity);
     final path = Path();
     for (var i = 0; i < values.length; i++) {
@@ -163,7 +151,7 @@ class SparklinePainter extends CustomPainter {
     }
     final paint = Paint()
       ..color = color
-      ..strokeWidth = 2.4
+      ..strokeWidth = 1.8
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round;
     canvas.drawPath(path, paint);
@@ -194,32 +182,43 @@ class QuickStatGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tiles = [
-      ('Entries', '$count', Icons.receipt_long_outlined),
-      ('Avg out', '$symbol${avgSpend.round()}', Icons.speed),
-      ('Top cat', topCategory, Icons.category_outlined),
-      ('Left', '$symbol${budgetLeft.round()}', Icons.savings_outlined),
+      ('Entries', '$count'),
+      ('Avg out', '$symbol${avgSpend.round()}'),
+      ('Top', topCategory),
+      ('Left', '$symbol${budgetLeft.round()}'),
     ];
-    return GridView.count(
-      crossAxisCount: 2,
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      mainAxisSpacing: 10,
-      crossAxisSpacing: 10,
-      childAspectRatio: 1.7,
+    return Row(
       children: [
-        for (final tile in tiles)
-          KoshSurface(
-            padding: const EdgeInsets.all(14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(tile.$3, size: 18),
-                const Spacer(),
-                Text(tile.$1, style: Theme.of(context).textTheme.labelMedium),
-                Text(tile.$2, style: Theme.of(context).textTheme.titleMedium),
-              ],
+        for (var i = 0; i < tiles.length; i++) ...[
+          if (i > 0) const SizedBox(width: 8),
+          Expanded(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.surface,
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      tiles[i].$1,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      tiles[i].$2,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
+        ],
       ],
     );
   }

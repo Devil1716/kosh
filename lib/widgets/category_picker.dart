@@ -81,7 +81,10 @@ class SettingsSection extends StatelessWidget {
           children: [
             ListTile(
               leading: CircleAvatar(child: Icon(icon)),
-              title: Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
+              title: Text(
+                title,
+                style: const TextStyle(fontWeight: FontWeight.w800),
+              ),
             ),
             child,
           ],

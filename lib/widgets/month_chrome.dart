@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
-import 'kosh_chrome.dart';
-
 class MonthSwitcher extends StatelessWidget {
   const MonthSwitcher({
     super.key,
@@ -17,50 +15,32 @@ class MonthSwitcher extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return KoshSurface(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-      child: Row(
-        children: [
-          IconButton.filledTonal(
-            onPressed: onPrev,
-            icon: const Icon(Icons.chevron_left),
+    return Row(
+      children: [
+        IconButton(onPressed: onPrev, icon: const Icon(Icons.chevron_left)),
+        Expanded(
+          child: Column(
+            children: [
+              Text(
+                DateFormat('MMMM y').format(month),
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.headlineSmall,
+              ),
+              Text(
+                'Your month at a glance',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ],
           ),
-          Expanded(
-            child: Column(
-              children: [
-                Text(
-                  DateFormat('MMMM y').format(month),
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
-                ),
-                Text(
-                  'Swipe months · live totals',
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                      ),
-                ),
-              ],
-            ),
-          ),
-          IconButton.filledTonal(
-            onPressed: onNext,
-            icon: const Icon(Icons.chevron_right),
-          ),
-        ],
-      ),
+        ),
+        IconButton(onPressed: onNext, icon: const Icon(Icons.chevron_right)),
+      ],
     );
   }
 }
 
 class WeekStrip extends StatelessWidget {
-  const WeekStrip({
-    super.key,
-    required this.month,
-    required this.activeDays,
-  });
+  const WeekStrip({super.key, required this.month, required this.activeDays});
 
   final DateTime month;
   final Set<int> activeDays;
@@ -83,18 +63,16 @@ class WeekStrip extends StatelessWidget {
           final day = start + index;
           final date = DateTime(month.year, month.month, day);
           final active = activeDays.contains(day);
-          final isToday = today.year == date.year &&
+          final isToday =
+              today.year == date.year &&
               today.month == date.month &&
               today.day == date.day;
           return AnimatedContainer(
             duration: const Duration(milliseconds: 220),
             width: 52,
             decoration: BoxDecoration(
-              color: isToday ? scheme.primary : scheme.surface,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(
-                color: active ? scheme.tertiary : scheme.outlineVariant,
-              ),
+              color: isToday ? scheme.primary : Colors.transparent,
+              borderRadius: BorderRadius.circular(16),
             ),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
